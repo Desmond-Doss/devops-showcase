@@ -16,6 +16,14 @@ tasks:
       - tofu init -input=false
       - tofu apply -auto-approve -input=false
 
+  start:
+    desc: Start the existing cluster again, for example after a reboot
+    cmd: docker start devops-showcase-control-plane
+
+  stop:
+    desc: Stop the cluster and keep its data
+    cmd: docker stop devops-showcase-control-plane
+
   down:
     desc: Delete the cluster and all its data
     dir: infra
@@ -27,8 +35,10 @@ tasks:
     cmd: kubectl --context {{.CONTEXT}} -n argocd get applications
 
   test:
-    desc: Run all fast checks in parallel
-    deps: [test:backend, test:frontend, lint]
+    desc: Run all fast checks
+    deps: [test:backend, test:frontend]
+    cmds:
+      - task: lint # after npm ci: scanning node_modules meanwhile locks files on Windows
 
   test:backend:
     dir: app/backend
@@ -49,7 +59,8 @@ tasks:
       - helm lint --strict deploy/apps
       - helm lint --strict deploy/shortlink --set image.digest=sha256:0
       - tofu fmt -check -recursive infra
-      - trivy fs --quiet --scanners misconfig,secret --severity HIGH,CRITICAL --exit-code 1 --skip-dirs "**/node_modules" .
+      # The OpenTofu state holds cluster keys; it is ignored by git and stays local.
+      - trivy fs --quiet --skip-files "infra/terraform.tfstate*" --scanners misconfig,secret --severity HIGH,CRITICAL --exit-code 1 --skip-dirs "**/node_modules" .
 
   load:
     desc: Run the load test against the local cluster

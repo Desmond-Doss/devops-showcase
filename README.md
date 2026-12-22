@@ -25,6 +25,8 @@ flowchart LR
   user([Browser]) --> gw
 ```
 
+![The link shortener after a load test](docs/images/shortlink.png)
+
 ## Quick start
 
 You need Docker with about 6 GB of free memory, plus
@@ -46,8 +48,9 @@ task status  # wait until everything is Synced and Healthy
 | http://argocd.localhost:8080 | Deployments | `admin`, `task password:argocd` |
 | http://grafana.localhost:8080 | Dashboards and logs | `admin`, `task password:grafana` |
 
-`task load` sends traffic worth looking at in Grafana, and `task down` deletes
-everything. Run `task` for the full list.
+`task load` sends traffic worth looking at in Grafana. `task stop` and `task start`
+pause and resume the cluster with its data; `task down` deletes everything. Run
+`task` for the full list.
 
 ## How a change reaches the cluster
 
