@@ -12,6 +12,9 @@ resources:
 
 database:
   instances: 1 # set to 3 for automatic failover
+  image: # keep the major version in step with the test database in ci.yml
+    repository: ghcr.io/cloudnative-pg/postgresql
+    tag: 19.0-system-trixie@sha256:9bcb0686d78d4e9cd31e704c30356364d705233284e88c30f219460edf2257bf
   storage: 1Gi
   resources:
     requests: { cpu: 50m, memory: 128Mi }
