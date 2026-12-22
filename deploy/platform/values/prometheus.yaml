@@ -8,6 +8,9 @@ kubeScheduler: { enabled: false }
 # Alerts are visible in Prometheus and Grafana. Enable Alertmanager when there
 # is somewhere to send them.
 alertmanager: { enabled: false }
+defaultRules:
+  disabled:
+    PrometheusNotConnectedToAlertmanagers: true
 
 prometheus:
   prometheusSpec:
@@ -24,6 +27,8 @@ grafana:
   admin:
     existingSecret: grafana-admin # created from secrets/grafana.enc.yaml by OpenTofu
   sidecar:
+    datasources:
+      alertmanager: { enabled: false }
     dashboards:
       searchNamespace: ALL
   additionalDataSources:
