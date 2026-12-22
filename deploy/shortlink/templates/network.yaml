@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shortlink
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "shortlink.selector" . | nindent 4 }}
+  ports:
+    - { name: http, port: 80, targetPort: http }
+    - { name: metrics, port: 9090, targetPort: metrics }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shortlink
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: public
+      namespace: envoy-gateway-system
+  hostnames: [{{ .Values.hostname }}]
+  rules:
+    - backendRefs:
+        - { name: shortlink, port: 80 }
+---
+# Traffic comes only from the gateway, metrics scrapes only from monitoring.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shortlink
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "shortlink.selector" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: envoy-gateway-system }
+      ports: [{ port: http }]
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+      ports: [{ port: metrics }]
+---
+# The database accepts the application, its own replicas and its operator.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shortlink-db
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: { cnpg.io/cluster: shortlink-db }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {{- include "shortlink.selector" . | nindent 14 }}
+        - podSelector:
+            matchLabels: { cnpg.io/cluster: shortlink-db }
+      ports: [{ port: 5432 }]
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: cnpg-system }
+      ports: [{ port: 5432 }, { port: 8000 }]

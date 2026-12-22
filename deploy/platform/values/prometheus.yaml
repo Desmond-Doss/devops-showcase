@@ -1,0 +1,33 @@
+# kind binds these control-plane metrics to localhost, so scraping them only
+# produces false alerts.
+kubeControllerManager: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
+kubeScheduler: { enabled: false }
+
+# Alerts are visible in Prometheus and Grafana. Enable Alertmanager when there
+# is somewhere to send them.
+alertmanager: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Pick up monitors and rules from every namespace, not just this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 1Gi }
+
+grafana:
+  admin:
+    existingSecret: grafana-admin # created from secrets/grafana.enc.yaml by OpenTofu
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      url: http://loki.monitoring.svc:3100

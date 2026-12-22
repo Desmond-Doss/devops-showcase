@@ -1,0 +1,16 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: shortlink-db
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # the application needs it on startup
+spec:
+  instances: {{ .Values.database.instances }}
+  storage:
+    size: {{ .Values.database.storage }}
+  resources: {{- toYaml .Values.database.resources | nindent 4 }}
+  bootstrap:
+    initdb:
+      database: shortlink
+      owner: shortlink

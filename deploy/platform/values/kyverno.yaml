@@ -1,0 +1,3 @@
+# Only admission control and reports are used here.
+cleanupController:
+  enabled: false

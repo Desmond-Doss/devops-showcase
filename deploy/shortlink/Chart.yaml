@@ -1,0 +1,4 @@
+apiVersion: v2
+name: shortlink
+description: Link shortener with its PostgreSQL database, routing and monitoring.
+version: 0.1.0

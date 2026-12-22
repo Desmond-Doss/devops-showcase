@@ -1,0 +1,53 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shortlink
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{- include "shortlink.selector" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shortlink
+  labels: {{- include "shortlink.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: shortlink
+      rules:
+        - alert: ShortlinkDown
+          expr: absent(up{job="shortlink"} == 1)
+          for: 2m
+          labels: { severity: critical }
+          annotations:
+            summary: No shortlink replica is reachable.
+        - alert: ShortlinkHighErrorRate
+          expr: |
+            sum(rate(http_request_duration_seconds_count{job="shortlink", status=~"5.."}[5m]))
+              / sum(rate(http_request_duration_seconds_count{job="shortlink"}[5m])) > 0.05
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: More than 5% of requests fail.
+        - alert: ShortlinkSlow
+          expr: |
+            histogram_quantile(0.95, sum by (le) (
+              rate(http_request_duration_seconds_bucket{job="shortlink"}[5m]))) > 0.5
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: The 95th percentile response time is above 500 ms.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shortlink-dashboard
+  labels:
+    {{- include "shortlink.labels" . | nindent 4 }}
+    grafana_dashboard: "1" # discovered by Grafana's sidecar
+data:
+  shortlink.json: |- {{- .Files.Get "dashboards/shortlink.json" | nindent 4 }}

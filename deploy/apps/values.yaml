@@ -1,0 +1,48 @@
+# Overridden by infra/main.tf so that forks deploy from themselves.
+repoURL: https://github.com/Desmond-Doss/devops-showcase.git
+revision: main
+
+# wave   order of deployment; a wave starts when the previous one is healthy
+# chart  upstream Helm chart, configured by deploy/platform/values/<name>.yaml
+# path   directory in this repository
+apps:
+  envoy-gateway:
+    wave: 0
+    namespace: envoy-gateway-system
+    chart: { repo: docker.io/envoyproxy, name: gateway-helm, version: v1.10.1 }
+  cloudnative-pg:
+    wave: 0
+    namespace: cnpg-system
+    chart: { repo: https://cloudnative-pg.github.io/charts, name: cloudnative-pg, version: 0.30.0 }
+  kyverno:
+    wave: 0
+    namespace: kyverno
+    chart: { repo: https://kyverno.github.io/kyverno, name: kyverno, version: 3.10.0 }
+  prometheus:
+    wave: 0
+    namespace: monitoring
+    chart: { repo: https://prometheus-community.github.io/helm-charts, name: kube-prometheus-stack, version: 96.9.2 }
+
+  loki:
+    wave: 1
+    namespace: monitoring
+    chart: { repo: https://grafana-community.github.io/helm-charts, name: loki, version: 22.6.0 }
+  alloy:
+    wave: 1
+    namespace: monitoring
+    chart: { repo: https://grafana.github.io/helm-charts, name: alloy, version: 1.17.0 }
+  gateway:
+    wave: 1
+    namespace: envoy-gateway-system
+    path: deploy/platform/gateway
+  policies:
+    wave: 1
+    namespace: kyverno
+    path: deploy/platform/policies
+
+  shortlink:
+    wave: 2
+    namespace: shortlink
+    path: deploy/shortlink
+    namespaceLabels:
+      pod-security.kubernetes.io/enforce: restricted

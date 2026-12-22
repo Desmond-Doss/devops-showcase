@@ -1,0 +1,4 @@
+apiVersion: v2
+name: apps
+description: App of apps. Renders one Argo CD Application per entry in values.yaml.
+version: 0.1.0

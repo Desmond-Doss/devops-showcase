@@ -1,0 +1,18 @@
+image:
+  repository: ghcr.io/desmond-doss/devops-showcase/shortlink
+  # Written by the deploy job in .github/workflows/ci.yml. Do not edit by hand.
+  digest: ""
+
+replicas: 2
+hostname: shortlink.localhost
+
+resources:
+  requests: { cpu: 20m, memory: 32Mi }
+  limits: { memory: 128Mi }
+
+database:
+  instances: 1 # set to 3 for automatic failover
+  storage: 1Gi
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }

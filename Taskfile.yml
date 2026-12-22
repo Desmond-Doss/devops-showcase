@@ -1,0 +1,66 @@
+version: "3"
+
+vars:
+  CONTEXT: kind-devops-showcase
+
+tasks:
+  default:
+    desc: List the available tasks
+    cmd: task --list
+    silent: true
+
+  up:
+    desc: Create the cluster and hand it over to Argo CD
+    dir: infra
+    cmds:
+      - tofu init -input=false
+      - tofu apply -auto-approve -input=false
+
+  down:
+    desc: Delete the cluster and all its data
+    dir: infra
+    prompt: This deletes the cluster and every link stored in it. Continue?
+    cmd: tofu destroy -auto-approve -input=false
+
+  status:
+    desc: Show what Argo CD has deployed
+    cmd: kubectl --context {{.CONTEXT}} -n argocd get applications
+
+  test:
+    desc: Run all fast checks in parallel
+    deps: [test:backend, test:frontend, lint]
+
+  test:backend:
+    dir: app/backend
+    cmds:
+      - go vet ./...
+      - go test ./...
+
+  test:frontend:
+    dir: app/frontend
+    cmds:
+      - npm ci --no-audit --no-fund
+      - npm test
+      - npm run build
+
+  lint:
+    desc: Check charts, OpenTofu formatting and configuration security
+    cmds:
+      - helm lint --strict deploy/apps
+      - helm lint --strict deploy/shortlink --set image.digest=sha256:0
+      - tofu fmt -check -recursive infra
+      - trivy fs --quiet --scanners misconfig,secret --severity HIGH,CRITICAL --exit-code 1 --skip-dirs "**/node_modules" .
+
+  load:
+    desc: Run the load test against the local cluster
+    cmd: k6 run tests/load/shortlink.js
+
+  password:argocd:
+    desc: Print the Argo CD password (user admin)
+    silent: true
+    cmd: kubectl --context {{.CONTEXT}} -n argocd get secret argocd-initial-admin-secret -o go-template="{{`{{.data.password | base64decode}}`}}"
+
+  password:grafana:
+    desc: Print the Grafana password (user admin)
+    silent: true
+    cmd: sops decrypt --extract "[\"admin-password\"]" secrets/grafana.enc.yaml
