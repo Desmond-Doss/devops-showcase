@@ -69,9 +69,13 @@ tasks:
   password:argocd:
     desc: Print the Argo CD password (user admin)
     silent: true
-    cmd: kubectl --context {{.CONTEXT}} -n argocd get secret argocd-initial-admin-secret -o go-template="{{`{{.data.password | base64decode}}`}}"
+    cmds:
+      - kubectl --context {{.CONTEXT}} -n argocd get secret argocd-initial-admin-secret -o go-template="{{`{{.data.password | base64decode}}`}}"
+      - echo # end the line, or the prompt sticks to the password
 
   password:grafana:
     desc: Print the Grafana password (user admin)
     silent: true
-    cmd: sops decrypt --extract "[\"admin-password\"]" secrets/grafana.enc.yaml
+    cmds:
+      - sops decrypt --extract "[\"admin-password\"]" secrets/grafana.enc.yaml
+      - echo # end the line, or the prompt sticks to the password
