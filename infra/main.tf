@@ -67,7 +67,7 @@ resource "helm_release" "argocd" {
   repository       = "https://argoproj.github.io/argo-helm"
   chart            = "argo-cd"
   version          = "10.20.12"
-  timeout          = 600
+  timeout          = 1200 # the first image pull can be slow
   values           = [file("${path.module}/argocd-values.yaml")]
 }
 
