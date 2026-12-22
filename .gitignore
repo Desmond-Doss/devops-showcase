@@ -1,0 +1,13 @@
+node_modules/
+app/frontend/dist/
+app/backend/internal/web/dist/*
+!app/backend/internal/web/dist/.gitkeep
+
+# OpenTofu state holds credentials; the provider lock file is committed.
+.terraform/
+*.tfstate*
+kubeconfig*
+
+# Private keys never belong in git.
+*.agekey
+.env
