@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"] # do not redeploy for documentation
   pull_request:
 
 permissions:
