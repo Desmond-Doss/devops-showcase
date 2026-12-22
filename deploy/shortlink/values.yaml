@@ -1,7 +1,7 @@
 image:
   repository: ghcr.io/desmond-doss/devops-showcase/shortlink
   # Written by the deploy job in .github/workflows/ci.yml. Do not edit by hand.
-  digest: "sha256:f4a7286cc105b5e2f8b858007ff35a36b98c7a489b457444877a397f12e7e469"
+  digest: "sha256:1280ed92f0ff46e3d0ca3b5262b84ac3fdeb9636faeeb2d354964f05dcfc2169"
 
 replicas: 2
 hostname: shortlink.localhost
